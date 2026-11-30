@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Criar o link `/teste-gratis` e direcionar os botões de teste grátis sem abrir o quiz da LP, preservando atribuição.
+- [ ] Plataforma externa: reconhecer `origem=lp_clinimind`, `fluxo=teste_gratis` e `pular_quiz=1` para abrir cadastro sem repetir perguntas (depende do cliente).
+
 - [x] Conferir as três perguntas e opções solicitadas, ampliar a logo em 25% e identificar a médica na página inicial.
 
 - [x] Aplicar o manual da marca e o fundo escuro ao fluxo do quiz, sem alterar a landing page ou as perguntas.

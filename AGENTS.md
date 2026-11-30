@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Centralize trial destination flags in `src/lib/trial-url.ts`; `/teste-gratis` forwards attribution without opening the LP quiz. Why: a single handoff contract for direct registration, whose final behavior belongs to the external platform.
 - Leads are saved durably in the `leads` table via the `submitLead` server function (service role, idempotent on `submission_id`); browser never writes directly. Why: no lost or duplicated leads.
 - Analytics go only through `track()` in src/lib/tracking.ts into `window.dataLayer`; never push personal data (name, e-mail, phone). Why: privacy brief.
 - Ad attribution (UTMs, creative_id, entry point) is kept in sessionStorage via `captureAttribution`. Why: preserve origin across LP → quiz → platform.

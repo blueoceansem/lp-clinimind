@@ -6,7 +6,7 @@ import negativeLogo from "@/assets/clinimind-logo-negative.png.asset.json";
 import { attributionSearch, track } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
-export const PLATFORM_URL = "https://www.clinimind.net/dashboard";
+export { PLATFORM_URL } from "@/lib/trial-url";
 
 export function Logo({ className, negative = false }: { className?: string | undefined; negative?: boolean }) {
   return <img src={negative ? negativeLogo.url : logo.url} alt="CliniMind" className={cn("h-[50px] w-auto", className)} />;
@@ -36,7 +36,7 @@ export function QuizCta({ position, label = "Teste a plataforma gratuitamente", 
   return (
     <div className={cn("flex flex-col items-center gap-3 sm:items-start", className)}>
       <Link
-        to="/quiz"
+        to="/teste-gratis"
         search={attributionSearch()}
         onClick={() => track("landing_cta_click", { cta_id: `cta_${position}`, cta_position: position, cta_label: label })}
         className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-4 text-base font-semibold text-primary-foreground shadow-cta transition-all hover:-translate-y-0.5 hover:bg-primary/90 active:scale-[0.98] animate-pulse-ring"
