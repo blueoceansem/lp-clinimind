@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as TesteGratisRouteImport } from './routes/teste-gratis'
 import { Route as ApiPublicJobsSyncLeadsRouteImport } from './routes/api/public/jobs/sync-leads'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const QuizRoute = QuizRouteImport.update({
   path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TesteGratisRoute = TesteGratisRouteImport.update({
+  id: '/teste-gratis',
+  path: '/teste-gratis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsSyncLeadsRoute = ApiPublicJobsSyncLeadsRouteImport.update({
   id: '/api/public/jobs/sync-leads',
   path: '/api/public/jobs/sync-leads',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacidade': typeof PrivacidadeRoute
   '/quiz': typeof QuizRoute
+  '/teste-gratis': typeof TesteGratisRoute
   '/api/public/jobs/sync-leads': typeof ApiPublicJobsSyncLeadsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacidade': typeof PrivacidadeRoute
   '/quiz': typeof QuizRoute
+  '/teste-gratis': typeof TesteGratisRoute
   '/api/public/jobs/sync-leads': typeof ApiPublicJobsSyncLeadsRoute
 }
 export interface FileRoutesById {
@@ -52,21 +60,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/privacidade': typeof PrivacidadeRoute
   '/quiz': typeof QuizRoute
+  '/teste-gratis': typeof TesteGratisRoute
   '/api/public/jobs/sync-leads': typeof ApiPublicJobsSyncLeadsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/privacidade' | '/quiz' | '/api/public/jobs/sync-leads'
+  fullPaths:
+    | '/'
+    | '/privacidade'
+    | '/quiz'
+    | '/teste-gratis'
+    | '/api/public/jobs/sync-leads'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/privacidade' | '/quiz' | '/api/public/jobs/sync-leads'
+  to:
+    | '/'
+    | '/privacidade'
+    | '/quiz'
+    | '/teste-gratis'
+    | '/api/public/jobs/sync-leads'
   id:
-    '__root__' | '/' | '/privacidade' | '/quiz' | '/api/public/jobs/sync-leads'
+    | '__root__'
+    | '/'
+    | '/privacidade'
+    | '/quiz'
+    | '/teste-gratis'
+    | '/api/public/jobs/sync-leads'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   QuizRoute: typeof QuizRoute
+  TesteGratisRoute: typeof TesteGratisRoute
   ApiPublicJobsSyncLeadsRoute: typeof ApiPublicJobsSyncLeadsRoute
 }
 
@@ -93,6 +118,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teste-gratis': {
+      id: '/teste-gratis'
+      path: '/teste-gratis'
+      fullPath: '/teste-gratis'
+      preLoaderRoute: typeof TesteGratisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/sync-leads': {
       id: '/api/public/jobs/sync-leads'
       path: '/api/public/jobs/sync-leads'
@@ -107,6 +139,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   QuizRoute: QuizRoute,
+  TesteGratisRoute: TesteGratisRoute,
   ApiPublicJobsSyncLeadsRoute: ApiPublicJobsSyncLeadsRoute,
 }
 export const routeTree = rootRouteImport
