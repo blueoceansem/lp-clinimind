@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Conferir as três perguntas e opções solicitadas, ampliar a logo em 25% e identificar a médica na página inicial.
+
 - [x] Aplicar o manual da marca e o fundo escuro ao fluxo do quiz, sem alterar a landing page ou as perguntas.
 - [x] Personalizar headline, três etapas, ferramentas e instruções conforme as respostas.
 - [x] Criar o bloco compacto de 20 créditos, CTAs e botão fixo mobile sem sobreposição.

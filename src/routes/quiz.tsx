@@ -74,7 +74,7 @@ function QuizPage() {
     <div className="quiz-theme relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-background text-foreground">
       <div className="pointer-events-none absolute left-1/4 top-1/4 h-[500px] w-[500px] rounded-full bg-primary/15 blur-[120px]" />
       <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-[400px] w-[400px] rounded-full bg-brand-green/10 blur-[100px]" />
-      <header className="relative z-10 flex justify-center px-4 pt-4"><Link to="/" aria-label="Voltar para a página inicial"><img src={negativeLogo.url} alt="CliniMind AI" className="h-12 w-12" /></Link></header>
+      <header className="relative z-10 flex justify-center px-4 pt-4"><Link to="/" aria-label="Voltar para a página inicial"><img src={negativeLogo.url} alt="CliniMind AI" className="h-[60px] w-[60px]" /></Link></header>
       <main className={cn("relative z-10 mx-auto flex w-full flex-1 flex-col px-4", stage === "result" ? "max-w-2xl justify-start py-6 lg:max-w-6xl" : "max-w-lg justify-center py-3")}>
         {typeof stage === "number" && <QuestionStep step={stage} answers={answers} onChoose={choose} onBack={back} />}
         {stage === "capture" && <Capture answers={answers as Required<Answers>} attemptId={attemptId} onBack={back} onSaved={(id) => { setLeadId(id); setStage("result"); }} />}

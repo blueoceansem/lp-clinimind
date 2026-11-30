@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const PLATFORM_URL = "https://www.clinimind.net/dashboard";
 
 export function Logo({ className, negative = false }: { className?: string | undefined; negative?: boolean }) {
-  return <img src={negative ? negativeLogo.url : logo.url} alt="CliniMind" className={cn("h-10 w-auto", className)} />;
+  return <img src={negative ? negativeLogo.url : logo.url} alt="CliniMind" className={cn("h-[50px] w-auto", className)} />;
 }
 
 export function Reveal({ children, className, delay = 0, as: Tag = "div" }: { children: ReactNode; className?: string | undefined; delay?: number; as?: "div" | "li" }) {

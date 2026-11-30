@@ -50,7 +50,7 @@ function Landing() {
     <div className="quiz-theme min-h-screen overflow-x-hidden bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <Logo negative className="h-11" />
+          <Logo negative className="h-[55px]" />
           <Link to="/quiz" search={attributionSearch()} onClick={() => track("landing_cta_click", { cta_id: "cta_header", cta_position: "header" })}
             className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-cta transition hover:bg-primary/90">
             Teste grátis
@@ -68,7 +68,7 @@ function Landing() {
               Organize seus estudos e saiba <span className="text-primary">por onde começar</span> para a próxima prova.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg lg:mx-0 animate-fade-up" style={{ animationDelay: "160ms" }}>
-              Desenvolvida com a participação de uma médica e baseada em livros de referência, a CliniMind reúne simulados, casos clínicos, anatomia 3D e revisão de conteúdos para você estudar com direção e colocar o conhecimento em prática.
+              Desenvolvida com a participação da médica Talita Menegali Izidoro CRM/SC 17819 e baseada em livros de referência, a CliniMind reúne simulados, casos clínicos, anatomia 3D e revisão de conteúdos para você estudar com direção e colocar o conhecimento em prática.
             </p>
             <div className="mt-9 flex justify-center lg:justify-start animate-fade-up" style={{ animationDelay: "240ms" }}>
               <QuizCta position="hero" />
@@ -201,7 +201,7 @@ function Landing() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-muted-foreground sm:flex-row">
-          <Logo negative className="h-9" />
+          <Logo negative className="h-[45px]" />
           <Link to="/privacidade" className="hover:text-primary">Política de privacidade</Link>
         </div>
       </footer>
