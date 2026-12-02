@@ -51,7 +51,7 @@ function Landing() {
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <Logo negative className="h-[55px]" />
-          <Link to="/teste-gratis" search={attributionSearch()} onClick={() => track("landing_cta_click", { cta_id: "cta_header", cta_position: "header" })}
+          <Link to="/quiz" search={attributionSearch()} onClick={() => track("landing_cta_click", { cta_id: "cta_header", cta_position: "header" })}
             className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-cta transition hover:bg-primary/90">
             Teste grátis
           </Link>

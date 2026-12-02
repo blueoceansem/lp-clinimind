@@ -7,11 +7,11 @@ declare global {
 export const PAGE_VERSION = "lp-v1";
 export const PRIVACY_VERSION = "2026-11-v1";
 const ATTR_KEY = "cm_attribution";
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 
 export type Attribution = AdAttribution & {
   utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; utm_term?: string;
-  creative_id?: string; entry_point?: "quiz_direto" | "lp_primeiro";
+  creative_id?: string; fbclid?: string; entry_point?: "quiz_direto" | "lp_primeiro";
 };
 
 export function uid(prefix: string) {

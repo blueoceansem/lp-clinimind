@@ -30,7 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Centralize trial destination flags in `src/lib/trial-url.ts`; `/teste-gratis` forwards attribution without opening the LP quiz. Why: a single handoff contract for direct registration, whose final behavior belongs to the external platform.
+- Landing trial CTAs open `/quiz`; result CTAs use the validated URL returned by server-side CliniMind lead delivery without modifying it. Why: preserve the quiz and prefilled registration contract.
+- Map CliniMind lead payloads in `src/lib/clinimind-lead.ts` and deliver only through a server-only helper; failures keep the capture form mounted after durable save. Why: protect the credential and allow retries without duplicating local leads.
 - Leads are saved durably in the `leads` table via the `submitLead` server function (service role, idempotent on `submission_id`); browser never writes directly. Why: no lost or duplicated leads.
 - Analytics go only through `track()` in src/lib/tracking.ts into `window.dataLayer`; never push personal data (name, e-mail, phone). Why: privacy brief.
 - Ad attribution (UTMs, creative_id, entry point) is kept in sessionStorage via `captureAttribution`. Why: preserve origin across LP → quiz → platform.

@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Loader2, Info, MonitorPlay, Wrench } from "lucide-react";
-import { PLATFORM_URL } from "@/components/site/common";
 import negativeLogo from "@/assets/clinimind-logo-negative.png.asset.json";
 import { QUESTIONS, buildRecommendation, isOutsideTarget, type Answers } from "@/lib/quiz";
 import { submitLead } from "@/lib/leads.functions";
@@ -37,6 +36,7 @@ function QuizPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [attemptId] = useState(() => uid("qa"));
   const [leadId, setLeadId] = useState<string | null>(null);
+  const [registrationUrl, setRegistrationUrl] = useState<string | null>(null);
   const lock = useRef(false);
 
   useEffect(() => {
@@ -77,8 +77,8 @@ function QuizPage() {
       <header className="relative z-10 flex justify-center px-4 pt-4"><Link to="/" aria-label="Voltar para a página inicial"><img src={negativeLogo.url} alt="CliniMind AI" className="h-[60px] w-[60px]" /></Link></header>
       <main className={cn("relative z-10 mx-auto flex w-full flex-1 flex-col px-4", stage === "result" ? "max-w-2xl justify-start py-6 lg:max-w-6xl" : "max-w-lg justify-center py-3")}>
         {typeof stage === "number" && <QuestionStep step={stage} answers={answers} onChoose={choose} onBack={back} />}
-        {stage === "capture" && <Capture answers={answers as Required<Answers>} attemptId={attemptId} onBack={back} onSaved={(id) => { setLeadId(id); setStage("result"); }} />}
-        {stage === "result" && <Result answers={answers as Required<Answers>} attemptId={attemptId} leadId={leadId} />}
+        {stage === "capture" && <Capture answers={answers as Required<Answers>} attemptId={attemptId} onBack={back} onSaved={(id, url) => { setLeadId(id); setRegistrationUrl(url); setStage("result"); }} />}
+        {stage === "result" && registrationUrl && <Result answers={answers as Required<Answers>} attemptId={attemptId} leadId={leadId} registrationUrl={registrationUrl} />}
       </main>
     </div>
   );
@@ -127,7 +127,7 @@ function QuestionStep({ step, answers, onChoose, onBack }: { step: 0 | 1 | 2; an
   );
 }
 
-function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<Answers>; attemptId: string; onBack: () => void; onSaved: (leadId: string) => void }) {
+function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<Answers>; attemptId: string; onBack: () => void; onSaved: (leadId: string, url: string) => void }) {
   const save = useServerFn(submitLead);
   const [form, setForm] = useState({ name: "", email: "", whatsapp: "", country: "BR" as CountryCode, consent: false, website: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -136,6 +136,7 @@ function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<An
   const [submissionId] = useState(() => uid("sub"));
   const started = useRef(false);
   const mountedAt = useRef(0);
+  const savedTracked = useRef(false);
   useEffect(() => { mountedAt.current = Date.now(); track("lead_capture_view", { quiz_attempt_id: attemptId }); }, [attemptId]);
 
   function markStarted() {
@@ -190,11 +191,15 @@ function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<An
         whatsapp_country: form.country,
         profile: answers.profile, goal: answers.goal, difficulty: answers.difficulty, recommendation_id: rec.id, quiz_attempt_id: attemptId,
         entry_point: a.entry_point ?? "quiz_direto", creative_id: a.creative_id, utm_source: a.utm_source, utm_medium: a.utm_medium,
-        utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term, marketing_consent: form.consent,
+        utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term, fbclid: a.fbclid, marketing_consent: form.consent,
         ad_attribution: { campaign_name: a.campaign_name, adset_name: a.adset_name, ad_name: a.ad_name, campaign_id: a.campaign_id, adset_id: a.adset_id, ad_id: a.ad_id, placement: a.placement, source: a.source },
         privacy_version: PRIVACY_VERSION, page_version: PAGE_VERSION,
         form_elapsed_ms: Date.now() - mountedAt.current, website: form.website,
       } });
+      if ("lead_id" in res && res.lead_id && !savedTracked.current) {
+        savedTracked.current = true;
+        track("lead_saved", { quiz_attempt_id: attemptId, lead_id: res.lead_id, submission_id: submissionId, recommendation_id: rec.id, marketing_consent: form.consent, email_domain_validated: true, whatsapp_structure_validated: !!phoneResult?.ok });
+      }
       if (!res.ok) {
         if ("field" in res) {
           setErrors((current) => ({ ...current, [res.field]: res.message }));
@@ -204,8 +209,7 @@ function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<An
         setSaving(false);
         return;
       }
-      track("lead_saved", { quiz_attempt_id: attemptId, lead_id: res.lead_id, submission_id: submissionId, recommendation_id: rec.id, marketing_consent: form.consent, email_domain_validated: true, whatsapp_structure_validated: !!phoneResult?.ok });
-      onSaved(res.lead_id);
+      onSaved(res.lead_id, res.url);
     } catch {
       track("lead_save_error", { quiz_attempt_id: attemptId, submission_id: submissionId });
       setServerError("Não foi possível salvar agora. Seus dados continuam aqui — tente novamente.");
@@ -252,7 +256,7 @@ function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<An
   );
 }
 
-function Result({ answers, attemptId, leadId }: { answers: Required<Answers>; attemptId: string; leadId: string | null }) {
+function Result({ answers, attemptId, leadId, registrationUrl }: { answers: Required<Answers>; attemptId: string; leadId: string | null; registrationUrl: string }) {
   const rec = buildRecommendation(answers);
   const offerRef = useRef<HTMLDivElement>(null);
   const primaryCtaRef = useRef<HTMLButtonElement>(null);
@@ -304,7 +308,7 @@ function Result({ answers, attemptId, leadId }: { answers: Required<Answers>; at
     const params = { quiz_attempt_id: attemptId, recommendation_id: rec.id, lead_id: leadId, profile: answers.profile, recommended_feature: recommendedFeatures, cta_id: `trial_${position}`, cta_position: position };
     track("platform_trial_cta_click", params);
     track("trial_cta_click", params);
-    const url = destination(PLATFORM_URL, true);
+    const url = new URL(registrationUrl);
     track("platform_redirect", { ...params, destination: url.origin });
     track("registration_redirect", { ...params, destination: url.origin });
     window.location.assign(url.toString());

@@ -1,7 +1,9 @@
 # Tarefas
 
-- [x] Criar o link `/teste-gratis` e direcionar os botões de teste grátis sem abrir o quiz da LP, preservando atribuição.
-- [ ] Plataforma externa: reconhecer `origem=lp_clinimind`, `fluxo=teste_gratis` e `pular_quiz=1` para abrir cadastro sem repetir perguntas (depende do cliente).
+- [x] Restaurar os botões da LP para `/quiz`, preservando as demais alterações.
+- [x] Enviar contatos à API CliniMind pelo servidor com mapeamento, respostas e atribuição; usar a URL recebida no resultado e manter campos em falhas.
+- [ ] Configurar CLINIMIND_LEAD_API_KEY e verificar envio real e cadastro na prévia (depende da chave).
+- [ ] Testar mapeamentos, falhas e navegação na prévia.
 
 - [x] Conferir as três perguntas e opções solicitadas, ampliar a logo em 25% e identificar a médica na página inicial.
 
@@ -12,7 +14,7 @@
 - [x] Guardar os contatos como não verificados até confirmação no cadastro oficial.
 - [x] Adicionar os eventos de roteiro, oferta, CTAs e erros sem dados pessoais ou duplicação.
 - [x] Testar regras, fluxo completo mobile e eventos; remover dados de teste.
-- [ ] Confirmar URLs oficiais de cadastro e demonstração quando o usuário responder.
+- [x] Cadastro passa a usar a URL devolvida pela API; demonstração mantém o destino atual.
 
 - [x] Enviar contatos, respostas, roteiro e atribuição completa dos anúncios à planilha, com horário de Brasília.
 - [x] Testar entrega na planilha sem duplicação e manter reenvio seguro em caso de falha.

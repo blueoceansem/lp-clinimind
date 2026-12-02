@@ -18,7 +18,7 @@ export const leadInputSchema = z.object({
   recommendation_id: z.string().max(80),
   quiz_attempt_id: z.string().max(120),
   entry_point: z.enum(["quiz_direto", "lp_primeiro"]),
-  creative_id: opt, utm_source: opt, utm_medium: opt, utm_campaign: opt, utm_content: opt, utm_term: opt,
+  creative_id: opt, utm_source: opt, utm_medium: opt, utm_campaign: opt, utm_content: opt, utm_term: opt, fbclid: opt,
   ad_attribution: z.object(Object.fromEntries(AD_KEYS.map(key => [key, opt]))).optional(),
   marketing_consent: z.boolean(),
   privacy_version: z.string().max(40),
@@ -28,9 +28,9 @@ export const leadInputSchema = z.object({
 });
 export type LeadInput = z.infer<typeof leadInputSchema>;
 type LeadResponse =
-  | { ok: true; lead_id: string; sheet_sync_status: string }
+  | { ok: true; lead_id: string; sheet_sync_status: string; url: string }
   | { ok: false; field: "email" | "whatsapp"; message: string }
-  | { ok: false; formError: string };
+  | { ok: false; formError: string; lead_id?: string };
 
 type DnsAnswer = { Status?: number; Answer?: unknown[] };
 
@@ -91,7 +91,7 @@ export const submitLead = createServerFn({ method: "POST" })
 
     const n = (v: string | undefined) => v || null;
     const row = {
-      ad_attribution: data.ad_attribution ?? {},
+      ad_attribution: { ...data.ad_attribution, ...(data.fbclid ? { fbclid: data.fbclid } : {}) },
       recommended_plan: serializePlan({ profile: data.profile, goal: data.goal, difficulty: data.difficulty }),
       submission_id: data.submission_id,
       name: data.name,
@@ -125,6 +125,11 @@ export const submitLead = createServerFn({ method: "POST" })
       throw new Error("Não foi possível salvar agora. Tente novamente.");
     }
     const { syncLeadToSheet } = await import("@/lib/lead-sheet.server");
-    const synced = await syncLeadToSheet(saved.id);
-    return { ok: true as const, lead_id: saved.id, sheet_sync_status: synced ? "sincronizado" : saved.sheet_sync_status };
+    let synced = false;
+    try { synced = await syncLeadToSheet(saved.id); }
+    catch { console.error("Sheet delivery pending reconciliation"); }
+    const { deliverCliniMindLead } = await import("@/lib/clinimind-lead.server");
+    const delivery = await deliverCliniMindLead({ ...data, email: emailResult.email, whatsapp: phoneResult.country === "BR" ? data.whatsapp : phoneResult.e164 }, data.submission_id);
+    if (!delivery.ok) return { ok: false as const, lead_id: saved.id, formError: "Seu contato foi salvo, mas não foi possível preparar o acesso à CliniMind. Seus dados continuam aqui — tente novamente." };
+    return { ok: true as const, lead_id: saved.id, sheet_sync_status: synced ? "sincronizado" : saved.sheet_sync_status, url: delivery.url };
   });
