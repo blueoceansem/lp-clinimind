@@ -4,6 +4,7 @@ import { validateEmail, validateWhatsApp } from "@/lib/contact-validation";
 
 import { QUESTIONS } from "@/lib/quiz";
 import { serializePlan, AD_KEYS } from "@/lib/lead-sheet";
+import { ORIGIN_KEYS } from "@/lib/clinimind-lead";
 
 const opt = z.string().trim().max(200).optional();
 export const leadInputSchema = z.object({
@@ -129,7 +130,13 @@ export const submitLead = createServerFn({ method: "POST" })
     try { synced = await syncLeadToSheet(saved.id); }
     catch { console.error("Sheet delivery pending reconciliation"); }
     const { deliverCliniMindLead } = await import("@/lib/clinimind-lead.server");
-    const delivery = await deliverCliniMindLead({ ...data, email: emailResult.email, whatsapp: phoneResult.country === "BR" ? data.whatsapp : phoneResult.e164 }, data.submission_id);
+    const delivery = await deliverCliniMindLead({
+      name: data.name, email: emailResult.email,
+      whatsapp: phoneResult.country === "BR" ? data.whatsapp : phoneResult.e164,
+      whatsapp_country: data.whatsapp_country, profile: data.profile, goal: data.goal,
+      difficulty: data.difficulty, marketing_consent: data.marketing_consent,
+      ...Object.fromEntries(ORIGIN_KEYS.flatMap(key => data[key] ? [[key, data[key]]] : [])),
+    }, data.submission_id);
     if (!delivery.ok) return { ok: false as const, lead_id: saved.id, formError: "Seu contato foi salvo, mas não foi possível preparar o acesso à CliniMind. Seus dados continuam aqui — tente novamente." };
     return { ok: true as const, lead_id: saved.id, sheet_sync_status: synced ? "sincronizado" : saved.sheet_sync_status, url: delivery.url };
   });
