@@ -28,7 +28,7 @@ export const leadInputSchema = z.object({
 });
 export type LeadInput = z.infer<typeof leadInputSchema>;
 type LeadResponse =
-  | { ok: true; lead_id: string; sheet_sync_status: string }
+  | { ok: true; lead_id: string; sheet_sync_status: string; url: string }
   | { ok: false; field: "email" | "whatsapp"; message: string }
   | { ok: false; formError: string };
 
@@ -126,5 +126,27 @@ export const submitLead = createServerFn({ method: "POST" })
     }
     const { syncLeadToSheet } = await import("@/lib/lead-sheet.server");
     const synced = await syncLeadToSheet(saved.id);
-    return { ok: true as const, lead_id: saved.id, sheet_sync_status: synced ? "sincronizado" : saved.sheet_sync_status };
+    const { requestLeadUrl } = await import("@/lib/clinimind-lead.server");
+    try {
+      const url = await requestLeadUrl({
+        nome: data.name,
+        email: emailResult.email,
+        telefone: phoneResult.country === "BR" ? phoneResult.e164.slice(3) : phoneResult.e164,
+        optinMarketing: data.marketing_consent,
+        answers: data,
+        origem: {
+          ...data.ad_attribution,
+          utm_source: data.utm_source,
+          utm_medium: data.utm_medium,
+          utm_campaign: data.utm_campaign,
+          utm_content: data.utm_content,
+          utm_term: data.utm_term,
+          creative_id: data.creative_id,
+          entry_point: data.entry_point,
+        },
+      });
+      return { ok: true, lead_id: saved.id, sheet_sync_status: synced ? "sincronizado" : saved.sheet_sync_status, url };
+    } catch {
+      return { ok: false, formError: "Não foi possível preparar seu acesso à CliniMind agora. Seus dados continuam aqui. Tente novamente." };
+    }
   });
