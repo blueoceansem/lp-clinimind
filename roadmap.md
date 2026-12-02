@@ -2,8 +2,8 @@
 
 - [x] Restaurar os botões da LP para `/quiz`, preservando as demais alterações.
 - [x] Enviar contatos à API CliniMind pelo servidor com mapeamento, respostas e atribuição; usar a URL recebida no resultado e manter campos em falhas.
-- [ ] Configurar CLINIMIND_LEAD_API_KEY e verificar envio real e cadastro na prévia (depende da chave).
-- [ ] Testar mapeamentos, falhas e navegação na prévia.
+- [x] Configurar CLINIMIND_LEAD_API_KEY e verificar envio real e abertura da URL de acesso na prévia, sem concluir cadastro externo.
+- [x] Testar mapeamentos, falhas com campos preservados e navegação na prévia; confirmar planilha e remover os contatos de teste locais.
 
 - [x] Conferir as três perguntas e opções solicitadas, ampliar a logo em 25% e identificar a médica na página inicial.
 
