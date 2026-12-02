@@ -1,6 +1,6 @@
 import { QUESTIONS, buildRecommendation, type Answers } from "@/lib/quiz";
 
-export const AD_KEYS = ["campaign_name", "adset_name", "ad_name", "campaign_id", "adset_id", "ad_id", "placement", "source"] as const;
+export const AD_KEYS = ["campaign_name", "adset_name", "ad_name", "campaign_id", "adset_id", "ad_id", "placement", "source", "fbclid"] as const;
 export type AdAttribution = Partial<Record<(typeof AD_KEYS)[number], string>>;
 export const SHEET_HEADERS = ["Data e horário do envio (horário de Brasília)", "Nome", "E-mail", "WhatsApp", "Todas as respostas do Quiz", "Roteiro personalizado recomendado", "Origem do lead", "Nome da campanha", "Nome do conjunto de anúncios", "Nome do anúncio", "ID da campanha", "ID do conjunto", "ID do anúncio", "Posicionamento do anúncio", "ID do lead", "ID do envio", "Estado da sincronização", "Autorização de contato", "UTM source", "UTM medium", "UTM campaign", "UTM content", "UTM term", "Versão da privacidade"];
 
