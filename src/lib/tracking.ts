@@ -7,6 +7,43 @@ declare global {
 export const PAGE_VERSION = "lp-v1";
 export const PRIVACY_VERSION = "2026-11-v1";
 const ATTR_KEY = "cm_attribution";
+const CONSENT_KEY = "cm_tracking_consent_v1";
+let trackingConsent: boolean | null | undefined;
+
+export function getTrackingConsent(): boolean | null {
+  if (typeof window === "undefined") return null;
+  if (trackingConsent !== undefined) return trackingConsent;
+  try {
+    const stored = window.localStorage.getItem(CONSENT_KEY);
+    trackingConsent = stored === "accepted" ? true : stored === "rejected" ? false : null;
+  } catch {
+    trackingConsent = null;
+  }
+  return trackingConsent;
+}
+
+export function setTrackingConsent(accepted: boolean) {
+  trackingConsent = accepted;
+  try {
+    window.localStorage.setItem(CONSENT_KEY, accepted ? "accepted" : "rejected");
+  } catch {
+    // The choice still applies on this page if browser storage is unavailable.
+  }
+  if (!accepted) {
+    try { window.sessionStorage.removeItem(ATTR_KEY); } catch { /* Storage is unavailable. */ }
+  }
+}
+
+export function loadGtm() {
+  if (getTrackingConsent() !== true || document.getElementById("cm-gtm")) return;
+  window.dataLayer ??= [];
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.id = "cm-gtm";
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-KZG8SMR9";
+  document.head.appendChild(script);
+}
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 
 export type Attribution = AdAttribution & {
@@ -20,7 +57,7 @@ export function uid(prefix: string) {
 }
 
 export function captureAttribution(entry: "quiz_direto" | "lp_primeiro"): Attribution {
-  if (typeof window === "undefined") return {};
+  if (getTrackingConsent() !== true) return {};
   const stored = getAttribution();
   const p = new URLSearchParams(window.location.search);
   const next: Attribution = { ...stored };
@@ -33,12 +70,12 @@ export function captureAttribution(entry: "quiz_direto" | "lp_primeiro"): Attrib
   const cr = p.get("creative_id") || p.get("utm_id") || p.get("ad_id");
   if (cr) next.creative_id = cr.slice(0, 200);
   if (!next.entry_point) next.entry_point = entry;
-  sessionStorage.setItem(ATTR_KEY, JSON.stringify(next));
+  try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(next)); } catch { /* Storage is unavailable. */ }
   return next;
 }
 
 export function getAttribution(): Attribution {
-  if (typeof window === "undefined") return {};
+  if (getTrackingConsent() !== true) return {};
   try { return JSON.parse(sessionStorage.getItem(ATTR_KEY) || "{}"); } catch { return {}; }
 }
 
@@ -52,7 +89,7 @@ export function attributionSearch(): Record<string, string> {
 }
 
 export function track(event: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
+  if (getTrackingConsent() !== true) return;
   window.dataLayer = window.dataLayer || [];
   const a = getAttribution();
   window.dataLayer.push({

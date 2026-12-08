@@ -9,10 +9,11 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { track } from "../lib/tracking";
+import { captureAttribution, getTrackingConsent, loadGtm, setTrackingConsent, track } from "../lib/tracking";
+import { PRIVACY_URL } from "../lib/privacy";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -98,12 +99,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" },
     ],
-    scripts: [
-      {
-        // dataLayer must exist before GTM; never reset on route change.
-        children: `window.dataLayer=window.dataLayer||[];if(!window.__cmGtm){window.__cmGtm=1;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KZG8SMR9');}`,
-      },
-    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -118,9 +113,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <noscript>
-          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KZG8SMR9" height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="gtm" />
-        </noscript>
         {children}
         <Scripts />
       </body>
@@ -131,14 +123,63 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
+  const [consent, setConsent] = useState<boolean | null>(null);
+  const [showPreferences, setShowPreferences] = useState(false);
+
   useEffect(() => {
+    const saved = getTrackingConsent();
+    setConsent(saved);
+    setShowPreferences(saved === null);
+  }, []);
+
+  useEffect(() => {
+    if (consent !== true) return;
+    captureAttribution(location.pathname.startsWith("/quiz") ? "quiz_direto" : "lp_primeiro");
+    loadGtm();
     track("page_view", { page_path: location.pathname });
-  }, [location.pathname]);
+  }, [consent, location.pathname]);
+
+  function chooseTracking(accepted: boolean) {
+    setTrackingConsent(accepted);
+    if (!accepted && consent === true) {
+      // Reload to unload the container and tags that were already running.
+      window.location.reload();
+      return;
+    }
+    setConsent(accepted);
+    setShowPreferences(false);
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <div className="bg-background px-4 py-3 text-center">
+        <button type="button" className="text-sm text-muted-foreground underline underline-offset-2" onClick={() => setShowPreferences(true)}>
+          Preferências de privacidade
+        </button>
+      </div>
+      {showPreferences && (
+        <aside aria-labelledby="tracking-preferences-title" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 shadow-lg">
+          <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="tracking-preferences-title" className="font-semibold">Preferências de privacidade</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Com sua autorização, usamos ferramentas de análise e publicidade para medir visitas e campanhas.{" "}
+                <a href={PRIVACY_URL} className="underline underline-offset-2">Política de privacidade</a>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 sm:shrink-0">
+              <button type="button" className="rounded-md border border-input px-4 py-2 text-sm font-medium" onClick={() => chooseTracking(false)}>
+                Recusar
+              </button>
+              <button type="button" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" onClick={() => chooseTracking(true)}>
+                Aceitar
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
     </QueryClientProvider>
   );
 }

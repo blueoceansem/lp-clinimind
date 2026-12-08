@@ -1,3 +1,4 @@
+import { PRIVACY_URL } from "@/lib/privacy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -250,7 +251,7 @@ function Capture({ answers, attemptId, onBack, onSaved }: { answers: Required<An
       <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">A confirmação efetiva dos contatos acontece no cadastro oficial. Até lá, eles ficam sinalizados como não verificados.</p>
       <div className="mt-4 flex items-center justify-between text-sm">
         <button type="button" onClick={onBack} disabled={saving} className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Voltar</button>
-        <Link to="/privacidade" target="_blank" className="text-xs font-semibold text-foreground underline-offset-2 hover:underline">Política de privacidade</Link>
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-foreground underline-offset-2 hover:underline">Política de privacidade</a>
       </div>
     </form>
   );

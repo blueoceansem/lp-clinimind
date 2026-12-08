@@ -1,3 +1,4 @@
+import { PRIVACY_URL } from "@/lib/privacy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { BookMarked, Brain, ClipboardCheck, Compass, ListChecks, Rotate3d, Sparkles, Stethoscope, Target, Timer, UserRound, Route as RouteIcon, Rocket } from "lucide-react";
@@ -202,7 +203,7 @@ function Landing() {
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-muted-foreground sm:flex-row">
           <Logo negative className="h-[45px]" />
-          <Link to="/privacidade" className="hover:text-primary">Política de privacidade</Link>
+          <a href={PRIVACY_URL} className="hover:text-primary">Política de privacidade</a>
         </div>
       </footer>
     </div>
