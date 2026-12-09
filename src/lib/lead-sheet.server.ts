@@ -12,7 +12,7 @@ async function sheets(path: string, method = "GET", body?: object) {
     console.error(`Google Sheets [${response.status}]: ${detail}`);
     throw new Error(`Google Sheets: ${response.status}`);
   }
-  return await response.json() as { values?: string[][]; updatedCells?: number; sheets?: { properties: { sheetId: number; gridProperties: { rowCount: number } } }[] };
+  return await response.json() as { values?: string[][]; updatedCells?: number; sheets?: { properties: { sheetId: number; title: string; gridProperties: { rowCount: number } } }[] };
 }
 
 export async function syncLeadToSheet(id: string) {
@@ -20,15 +20,18 @@ export async function syncLeadToSheet(id: string) {
   if (error || !lead) return false;
   if (lead.sheet_sync_status === "sincronizado") return true;
   try {
-    const headers = await sheets("/values/'Página1'!A1:X1");
+    const metadata = await sheets("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)))");
+    const target = metadata.sheets?.find(sheet => sheet.properties.sheetId === 0);
+    if (!target) throw new Error("Aba de destino (gid=0) não encontrada");
+    const { title, gridProperties } = target.properties;
+    const sheetRange = (cells: string) => `/values/${encodeURIComponent(`'${title.replaceAll("'", "''")}'!${cells}`)}`;
+    const headerRange = sheetRange("A1:X1");
+    const headers = await sheets(headerRange);
     const existing = headers.values?.[0] ?? [];
     if (existing.some((value, i) => value !== SHEET_HEADERS[i])) throw new Error("Cabeçalhos da planilha alterados; entrega preservada para revisão");
-    if (existing.length < SHEET_HEADERS.length) await sheets("/values/'Página1'!A1:X1?valueInputOption=RAW", "PUT", { values: [SHEET_HEADERS] });
-    const metadata = await sheets("?fields=sheets.properties");
-    const target = metadata.sheets?.find(s => s.properties.sheetId === 0);
-    if (!target) throw new Error("Aba Página1 não encontrada");
-    if (lead.sheet_row > target.properties.gridProperties.rowCount) await sheets(":batchUpdate", "POST", { requests: [{ appendDimension: { sheetId: 0, dimension: "ROWS", length: lead.sheet_row - target.properties.gridProperties.rowCount + 100 } }] });
-    const range = `/values/'Página1'!A${lead.sheet_row}:X${lead.sheet_row}`;
+    if (existing.length < SHEET_HEADERS.length) await sheets(`${headerRange}?valueInputOption=RAW`, "PUT", { values: [SHEET_HEADERS] });
+    if (lead.sheet_row > gridProperties.rowCount) await sheets(":batchUpdate", "POST", { requests: [{ appendDimension: { sheetId: 0, dimension: "ROWS", length: lead.sheet_row - gridProperties.rowCount + 100 } }] });
+    const range = sheetRange(`A${lead.sheet_row}:X${lead.sheet_row}`);
     const current = await sheets(range);
     const currentRow = current.values?.[0];
     if (currentRow?.some(Boolean) && currentRow[14] !== id) throw new Error("Linha ocupada; nenhum dado existente foi sobrescrito");
